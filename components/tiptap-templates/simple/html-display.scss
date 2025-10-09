@@ -1,0 +1,80 @@
+.html-output-container {
+  width: 100%;
+  margin: 2rem 0;
+  border-radius: 8px;
+  overflow: hidden;
+  background-color: var(--tt-bg-color);
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
+}
+
+.html-output-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--tt-border-color);
+  background-color: var(--tt-bg-color);
+}
+
+.html-output-title {
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: var(--tt-theme-text);
+}
+
+.html-copy-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  color: var(--tt-theme-text);
+  background-color: transparent;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  &:hover {
+    background-color: var(--tt-bg-secondary);
+  }
+
+  &:active {
+    transform: scale(0.95);
+  }
+}
+
+.html-output-code {
+  padding: 1rem;
+  margin: 0;
+  font-family: "Monaco", "Menlo", "Ubuntu Mono", monospace;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--tt-theme-text);
+  background-color: var(--tt-bg-secondary);
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+
+  code {
+    font-family: inherit;
+    font-size: inherit;
+  }
+}
+
+@media screen and (max-width: 480px) {
+  .html-output-container {
+    margin: 1rem 0;
+  }
+
+  .html-output-code {
+    font-size: 0.7rem;
+    padding: 0.75rem;
+  }
+}

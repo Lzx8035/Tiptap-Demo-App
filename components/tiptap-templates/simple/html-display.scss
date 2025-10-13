@@ -48,6 +48,14 @@
   &:active {
     transform: scale(0.95);
   }
+
+  &.copied {
+    color: var(--tt-brand-color-500);
+
+    &:hover {
+      background-color: var(--tt-brand-color-50);
+    }
+  }
 }
 
 .html-output-code {

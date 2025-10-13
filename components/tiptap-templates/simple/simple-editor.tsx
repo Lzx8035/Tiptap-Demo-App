@@ -64,6 +64,7 @@ import { UndoRedoButton } from "@/components/tiptap-ui/undo-redo-button";
 import { ArrowLeftIcon } from "@/components/tiptap-icons/arrow-left-icon";
 import { HighlighterIcon } from "@/components/tiptap-icons/highlighter-icon";
 import { LinkIcon } from "@/components/tiptap-icons/link-icon";
+import { CheckIcon } from "@/components/tiptap-icons/check-icon";
 
 // --- Hooks ---
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -73,6 +74,7 @@ import { useCursorVisibility } from "@/hooks/use-cursor-visibility";
 // --- Components ---
 import { ThemeToggle } from "@/components/tiptap-templates/simple/theme-toggle";
 import { HtmlDisplay } from "@/components/tiptap-templates/simple/html-display";
+import { MdDisplay } from "@/components/tiptap-templates/simple/md-display";
 
 // --- Lib ---
 import { handleImageUpload, MAX_FILE_SIZE } from "@/lib/tiptap-utils";
@@ -123,12 +125,14 @@ const MainToolbarContent = ({
   isMobile,
   fullScreen,
   onBack,
+  saveStatus,
 }: {
   onHighlighterClick: () => void;
   onLinkClick: () => void;
   isMobile: boolean;
   fullScreen?: boolean;
   onBack?: () => void;
+  saveStatus: "idle" | "saving" | "saved";
 }) => {
   return (
     <>
@@ -181,13 +185,6 @@ const MainToolbarContent = ({
       <ToolbarSeparator />
 
       <ToolbarGroup>
-        <MarkButton type="superscript" />
-        <MarkButton type="subscript" />
-      </ToolbarGroup>
-
-      <ToolbarSeparator />
-
-      <ToolbarGroup>
         <TextAlignButton align="left" />
         <TextAlignButton align="center" />
         <TextAlignButton align="right" />
@@ -203,6 +200,31 @@ const MainToolbarContent = ({
       <Spacer />
 
       {isMobile && <ToolbarSeparator />}
+
+      {!isMobile && (
+        <>
+          <ToolbarGroup>
+            <div className="save-status-indicator">
+              {saveStatus === "idle" && (
+                <div className="save-status-placeholder" />
+              )}
+              {saveStatus === "saving" && (
+                <>
+                  <span className="save-status-dot saving" />
+                  <span className="save-status-text">Saving...</span>
+                </>
+              )}
+              {saveStatus === "saved" && (
+                <>
+                  <CheckIcon className="save-status-icon" />
+                  <span className="save-status-text">Saved</span>
+                </>
+              )}
+            </div>
+          </ToolbarGroup>
+          <ToolbarSeparator />
+        </>
+      )}
 
       <ToolbarGroup>
         <ThemeToggle />
@@ -242,11 +264,13 @@ const MobileToolbarContent = ({
 
 interface SimpleEditorProps {
   showHtmlDisplay?: boolean;
+  showMarkdownDisplay?: boolean;
   fullScreen?: boolean;
 }
 
 export function SimpleEditor({
   showHtmlDisplay = true,
+  showMarkdownDisplay = false,
   fullScreen = false,
 }: SimpleEditorProps) {
   const router = useRouter();
@@ -255,7 +279,11 @@ export function SimpleEditor({
   const [mobileView, setMobileView] = React.useState<
     "main" | "highlighter" | "link"
   >("main");
+  const [saveStatus, setSaveStatus] = React.useState<
+    "idle" | "saving" | "saved"
+  >("idle");
   const toolbarRef = React.useRef<HTMLDivElement>(null);
+  const saveTimeoutRef = React.useRef<NodeJS.Timeout | null>(null);
 
   const editor = useEditor({
     immediatelyRender: false,
@@ -298,16 +326,42 @@ export function SimpleEditor({
     content: loadEditorContent(),
   });
 
+  // Manual save function with animation
+  const handleSave = React.useCallback(() => {
+    if (!editor) return;
+
+    setSaveStatus("saving");
+    saveEditorContent(editor);
+
+    // Clear any existing timeout
+    if (saveTimeoutRef.current) {
+      clearTimeout(saveTimeoutRef.current);
+    }
+
+    // Show "Saved" after a short delay, then hide after 2 seconds
+    saveTimeoutRef.current = setTimeout(() => {
+      setSaveStatus("saved");
+      saveTimeoutRef.current = setTimeout(() => {
+        setSaveStatus("idle");
+      }, 2000);
+    }, 500);
+  }, [editor]);
+
   // Auto-save editor content every 10 seconds
   React.useEffect(() => {
     if (!editor) return;
 
     const intervalId = setInterval(() => {
-      saveEditorContent(editor);
+      handleSave();
     }, AUTO_SAVE_INTERVAL);
 
-    return () => clearInterval(intervalId);
-  }, [editor]);
+    return () => {
+      clearInterval(intervalId);
+      if (saveTimeoutRef.current) {
+        clearTimeout(saveTimeoutRef.current);
+      }
+    };
+  }, [editor, handleSave]);
 
   // Save content when user leaves the page
   React.useEffect(() => {
@@ -320,6 +374,20 @@ export function SimpleEditor({
     window.addEventListener("beforeunload", handleBeforeUnload);
     return () => window.removeEventListener("beforeunload", handleBeforeUnload);
   }, [editor]);
+
+  // Handle Ctrl+S / Cmd+S to manually save
+  React.useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Check for Ctrl+S (Windows/Linux) or Cmd+S (Mac)
+      if ((e.ctrlKey || e.metaKey) && e.key === "s") {
+        e.preventDefault(); // Prevent browser's default save dialog
+        handleSave();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [handleSave]);
 
   const rect = useCursorVisibility({
     editor,
@@ -361,6 +429,7 @@ export function SimpleEditor({
                   isMobile={isMobile}
                   fullScreen={fullScreen}
                   onBack={() => router.back()}
+                  saveStatus={saveStatus}
                 />
               ) : (
                 <MobileToolbarContent
@@ -381,6 +450,7 @@ export function SimpleEditor({
       </div>
 
       {showHtmlDisplay && <HtmlDisplay editor={editor} />}
+      {showMarkdownDisplay && <MdDisplay editor={editor} />}
     </>
   );
 }

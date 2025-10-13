@@ -3,6 +3,7 @@
 import * as React from "react";
 import type { Editor } from "@tiptap/react";
 import { CopyIcon } from "@/components/tiptap-icons/copy-icon";
+import { CheckIcon } from "@/components/tiptap-icons/check-icon";
 import "./html-display.scss";
 
 interface HtmlDisplayProps {
@@ -11,6 +12,7 @@ interface HtmlDisplayProps {
 
 export function HtmlDisplay({ editor }: HtmlDisplayProps) {
   const [htmlContent, setHtmlContent] = React.useState("");
+  const [isCopied, setIsCopied] = React.useState(false);
 
   React.useEffect(() => {
     if (editor) {
@@ -30,6 +32,10 @@ export function HtmlDisplay({ editor }: HtmlDisplayProps) {
 
   const handleCopy = () => {
     navigator.clipboard.writeText(htmlContent);
+    setIsCopied(true);
+    setTimeout(() => {
+      setIsCopied(false);
+    }, 1500);
   };
 
   return (
@@ -38,11 +44,11 @@ export function HtmlDisplay({ editor }: HtmlDisplayProps) {
         <span className="html-output-title">HTML Output</span>
         <button
           type="button"
-          className="html-copy-button"
+          className={`html-copy-button ${isCopied ? "copied" : ""}`}
           onClick={handleCopy}
-          title="Copy HTML code"
+          title={isCopied ? "Copied!" : "Copy HTML code"}
         >
-          <CopyIcon />
+          {isCopied ? <CheckIcon /> : <CopyIcon />}
         </button>
       </div>
       <pre className="html-output-code">

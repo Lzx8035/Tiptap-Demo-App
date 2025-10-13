@@ -10,12 +10,21 @@ export default function Home() {
   const [showMarkdown, setShowMarkdown] = React.useState(false);
 
   return (
-    <div className="min-h-screen bg-gray-100 py-8 px-4">
-      <div className="flex justify-center items-center gap-4 mb-8">
-        <span className="text-2xl font-bold">Tiptap Editor Demo</span>
+    <div
+      className="min-h-screen py-8 px-4"
+      style={{ backgroundColor: "var(--tt-sidebar-bg-color)" }}
+    >
+      <div className="flex justify-center items-center gap-4 mb-8 flex-wrap">
+        <span
+          className="text-2xl font-bold"
+          style={{ color: "var(--tt-theme-text)" }}
+        >
+          Tiptap Editor Demo
+        </span>
         <button
           type="button"
-          className="text-blue-500 text-sm underline"
+          className="text-sm underline hover:opacity-80 transition-opacity"
+          style={{ color: "var(--tt-brand-color-600)" }}
           onClick={() => router.push("/full-screen-sample")}
         >
           Full Screen Sample
@@ -25,18 +34,30 @@ export default function Home() {
             type="checkbox"
             checked={showHtml}
             onChange={(e) => setShowHtml(e.target.checked)}
-            className="w-4 h-4 text-green-600 rounded focus:ring-green-500"
+            className="w-4 h-4 rounded cursor-pointer accent-[var(--tt-brand-color-500)]"
+            style={{ accentColor: "var(--tt-brand-color-500)" }}
           />
-          <span className="text-sm font-medium">Show HTML Output</span>
+          <span
+            className="text-sm font-medium"
+            style={{ color: "var(--tt-theme-text)" }}
+          >
+            Show HTML Output
+          </span>
         </label>
         <label className="flex items-center gap-2 cursor-pointer">
           <input
             type="checkbox"
             checked={showMarkdown}
             onChange={(e) => setShowMarkdown(e.target.checked)}
-            className="w-4 h-4 text-green-600 rounded focus:ring-green-500"
+            className="w-4 h-4 rounded cursor-pointer accent-[var(--tt-brand-color-500)]"
+            style={{ accentColor: "var(--tt-brand-color-500)" }}
           />
-          <span className="text-sm font-medium">Show Markdown Output</span>
+          <span
+            className="text-sm font-medium"
+            style={{ color: "var(--tt-theme-text)" }}
+          >
+            Show Markdown Output
+          </span>
         </label>
       </div>
 

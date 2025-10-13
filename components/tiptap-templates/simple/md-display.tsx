@@ -216,6 +216,57 @@ function jsonToMarkdown(node: any, indent = ""): string {
     return "  \n";
   }
 
+  if (node.type === "table") {
+    if (!node.content || node.content.length === 0) return "";
+
+    const rows = node.content;
+    let markdown = "\n";
+
+    // Process each row
+    rows.forEach((row: any, rowIndex: number) => {
+      if (row.type === "tableRow" && row.content) {
+        const cells = row.content.map((cell: any) => {
+          if (cell.type === "tableCell" || cell.type === "tableHeader") {
+            const cellContent =
+              cell.content
+                ?.map((child: any) => {
+                  if (child.type === "paragraph") {
+                    return (
+                      child.content
+                        ?.map((c: any) => jsonToMarkdown(c))
+                        .join("") || ""
+                    );
+                  }
+                  return jsonToMarkdown(child);
+                })
+                .join(" ") || "";
+            return cellContent.trim();
+          }
+          return "";
+        });
+
+        markdown += "| " + cells.join(" | ") + " |\n";
+
+        // Add separator after first row (header)
+        if (rowIndex === 0) {
+          markdown += "| " + cells.map(() => "---").join(" | ") + " |\n";
+        }
+      }
+    });
+
+    return markdown;
+  }
+
+  if (node.type === "tableRow") {
+    // Handled by table
+    return "";
+  }
+
+  if (node.type === "tableCell" || node.type === "tableHeader") {
+    // Handled by table
+    return "";
+  }
+
   // Handle other types
   if (node.content) {
     return (

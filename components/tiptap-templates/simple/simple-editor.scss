@@ -16,12 +16,15 @@ body {
   font-weight: 400;
   font-style: normal;
   padding: 0;
+  margin: 0;
   overscroll-behavior-y: none;
 }
 
 html,
 body {
   overscroll-behavior-x: none;
+  margin: 0;
+  padding: 0;
 }
 
 html,
@@ -64,6 +67,23 @@ body,
   box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
 }
 
+.simple-editor-fullscreen {
+  height: 100vh;
+  min-height: 100vh;
+  max-height: 100vh;
+  border-radius: 0;
+  box-shadow: none;
+
+  .simple-editor-content {
+    max-width: none;
+  }
+
+  .simple-editor-content .tiptap.ProseMirror.simple-editor {
+    padding: 2rem 10% 30vh;
+    max-width: none;
+  }
+}
+
 .simple-editor-content {
   max-width: 648px;
   width: 100%;
@@ -82,5 +102,11 @@ body,
 @media screen and (max-width: 480px) {
   .simple-editor-content .tiptap.ProseMirror.simple-editor {
     padding: 1rem 1.5rem 30vh;
+  }
+
+  .simple-editor-fullscreen
+    .simple-editor-content
+    .tiptap.ProseMirror.simple-editor {
+    padding: 1rem 5% 30vh;
   }
 }

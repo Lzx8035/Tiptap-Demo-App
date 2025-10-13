@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useRouter } from "next/navigation";
 import {
   EditorContent,
   EditorContext,
@@ -120,13 +121,28 @@ const MainToolbarContent = ({
   onHighlighterClick,
   onLinkClick,
   isMobile,
+  fullScreen,
+  onBack,
 }: {
   onHighlighterClick: () => void;
   onLinkClick: () => void;
   isMobile: boolean;
+  fullScreen?: boolean;
+  onBack?: () => void;
 }) => {
   return (
     <>
+      {fullScreen && onBack && (
+        <>
+          <ToolbarGroup>
+            <Button data-style="ghost" onClick={onBack}>
+              <ArrowLeftIcon className="tiptap-button-icon" />
+            </Button>
+          </ToolbarGroup>
+          <ToolbarSeparator />
+        </>
+      )}
+
       <Spacer />
 
       <ToolbarGroup>
@@ -224,7 +240,16 @@ const MobileToolbarContent = ({
   </>
 );
 
-export function SimpleEditor() {
+interface SimpleEditorProps {
+  showHtmlDisplay?: boolean;
+  fullScreen?: boolean;
+}
+
+export function SimpleEditor({
+  showHtmlDisplay = true,
+  fullScreen = false,
+}: SimpleEditorProps) {
+  const router = useRouter();
   const isMobile = useIsMobile();
   const { height } = useWindowSize();
   const [mobileView, setMobileView] = React.useState<
@@ -309,41 +334,53 @@ export function SimpleEditor() {
 
   return (
     <>
-      <div className="simple-editor-wrapper">
+      <div
+        className={`simple-editor-wrapper${
+          fullScreen ? " simple-editor-fullscreen" : ""
+        }`}
+      >
         <EditorContext.Provider value={{ editor }}>
-          <Toolbar
-            ref={toolbarRef}
-            style={{
-              ...(isMobile
-                ? {
-                    bottom: `calc(100% - ${height - rect.y}px)`,
-                  }
-                : {}),
-            }}
+          <div
+            style={{ display: "flex", flexDirection: "column", height: "100%" }}
           >
-            {mobileView === "main" ? (
-              <MainToolbarContent
-                onHighlighterClick={() => setMobileView("highlighter")}
-                onLinkClick={() => setMobileView("link")}
-                isMobile={isMobile}
-              />
-            ) : (
-              <MobileToolbarContent
-                type={mobileView === "highlighter" ? "highlighter" : "link"}
-                onBack={() => setMobileView("main")}
-              />
-            )}
-          </Toolbar>
+            <Toolbar
+              ref={toolbarRef}
+              style={{
+                flexShrink: 0,
+                ...(isMobile
+                  ? {
+                      bottom: `calc(100% - ${height - rect.y}px)`,
+                    }
+                  : {}),
+              }}
+            >
+              {mobileView === "main" ? (
+                <MainToolbarContent
+                  onHighlighterClick={() => setMobileView("highlighter")}
+                  onLinkClick={() => setMobileView("link")}
+                  isMobile={isMobile}
+                  fullScreen={fullScreen}
+                  onBack={() => router.back()}
+                />
+              ) : (
+                <MobileToolbarContent
+                  type={mobileView === "highlighter" ? "highlighter" : "link"}
+                  onBack={() => setMobileView("main")}
+                />
+              )}
+            </Toolbar>
 
-          <EditorContent
-            editor={editor}
-            role="presentation"
-            className="simple-editor-content"
-          />
+            <EditorContent
+              editor={editor}
+              role="presentation"
+              className="simple-editor-content"
+              style={{ flex: 1, overflow: "auto" }}
+            />
+          </div>
         </EditorContext.Provider>
       </div>
 
-      <HtmlDisplay editor={editor} />
+      {showHtmlDisplay && <HtmlDisplay editor={editor} />}
     </>
   );
 }

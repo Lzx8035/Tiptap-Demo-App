@@ -1,7 +1,12 @@
 "use client";
 
 import * as React from "react";
-import { EditorContent, EditorContext, useEditor } from "@tiptap/react";
+import {
+  EditorContent,
+  EditorContext,
+  useEditor,
+  type Editor,
+} from "@tiptap/react";
 
 // --- Tiptap Core Extensions ---
 import { StarterKit } from "@tiptap/starter-kit";
@@ -75,6 +80,41 @@ import { handleImageUpload, MAX_FILE_SIZE } from "@/lib/tiptap-utils";
 import "@/components/tiptap-templates/simple/simple-editor.scss";
 
 import content from "@/components/tiptap-templates/simple/data/content.json";
+
+// localStorage key for saving editor content
+const EDITOR_STORAGE_KEY = "tiptap-editor-content";
+const AUTO_SAVE_INTERVAL = 10000; // 10 seconds
+
+/**
+ * Load editor content from localStorage, fallback to default content
+ */
+const loadEditorContent = () => {
+  try {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem(EDITOR_STORAGE_KEY);
+      if (saved) {
+        return JSON.parse(saved);
+      }
+    }
+  } catch (error) {
+    console.error("Failed to load content from localStorage:", error);
+  }
+  return content;
+};
+
+/**
+ * Save editor content to localStorage
+ */
+const saveEditorContent = (editor: Editor | null) => {
+  try {
+    if (editor && typeof window !== "undefined") {
+      const json = editor.getJSON();
+      localStorage.setItem(EDITOR_STORAGE_KEY, JSON.stringify(json));
+    }
+  } catch (error) {
+    console.error("Failed to save content to localStorage:", error);
+  }
+};
 
 const MainToolbarContent = ({
   onHighlighterClick,
@@ -230,8 +270,31 @@ export function SimpleEditor() {
         onError: (error) => console.error("Upload failed:", error),
       }),
     ],
-    content,
+    content: loadEditorContent(),
   });
+
+  // Auto-save editor content every 10 seconds
+  React.useEffect(() => {
+    if (!editor) return;
+
+    const intervalId = setInterval(() => {
+      saveEditorContent(editor);
+    }, AUTO_SAVE_INTERVAL);
+
+    return () => clearInterval(intervalId);
+  }, [editor]);
+
+  // Save content when user leaves the page
+  React.useEffect(() => {
+    const handleBeforeUnload = () => {
+      if (editor) {
+        saveEditorContent(editor);
+      }
+    };
+
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [editor]);
 
   const rect = useCursorVisibility({
     editor,

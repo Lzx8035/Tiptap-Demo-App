@@ -26,6 +26,10 @@ import {
   DropdownMenuItem,
 } from "@/components/tiptap-ui-primitive/dropdown-menu";
 import { Card, CardBody } from "@/components/tiptap-ui-primitive/card";
+import {
+  TableGridSelector,
+  type GridSize,
+} from "@/components/tiptap-ui/table-grid-selector";
 
 export interface TableDropdownMenuProps extends Omit<ButtonProps, "type"> {
   editor?: Editor | null;
@@ -50,6 +54,7 @@ export const TableDropdownMenu = React.forwardRef<
   ) => {
     const { editor } = useTiptapEditor(providedEditor);
     const [isOpen, setIsOpen] = React.useState(false);
+    const [isGridSelectorOpen, setIsGridSelectorOpen] = React.useState(false);
     const {
       isVisible,
       isActive,
@@ -76,15 +81,23 @@ export const TableDropdownMenu = React.forwardRef<
       [onOpenChange]
     );
 
-    const handleInsertTable = React.useCallback(() => {
-      if (!editor) return;
-      editor
-        .chain()
-        .focus()
-        .insertTable({ rows: 3, cols: 3, withHeaderRow: true })
-        .run();
-      setIsOpen(false);
-    }, [editor]);
+    const handleInsertTable = React.useCallback(
+      (gridSize: GridSize) => {
+        if (!editor) return;
+        editor
+          .chain()
+          .focus()
+          .insertTable({
+            rows: gridSize.rows,
+            cols: gridSize.cols,
+            withHeaderRow: true,
+          })
+          .run();
+        setIsOpen(false);
+        setIsGridSelectorOpen(false);
+      },
+      [editor]
+    );
 
     const handleAddColumnBefore = React.useCallback(() => {
       if (!editor) return;
@@ -187,15 +200,23 @@ export const TableDropdownMenu = React.forwardRef<
             <CardBody>
               <ButtonGroup>
                 {canInsertTable && !isActive && (
-                  <DropdownMenuItem asChild>
-                    <Button
-                      data-style="ghost"
-                      onClick={handleInsertTable}
-                      tooltip=""
+                  <DropdownMenuItem
+                    asChild
+                    onSelect={(e) => {
+                      e.preventDefault();
+                      setIsGridSelectorOpen(true);
+                    }}
+                  >
+                    <TableGridSelector
+                      onSelect={handleInsertTable}
+                      open={isGridSelectorOpen}
+                      onOpenChange={setIsGridSelectorOpen}
                     >
-                      <TableIcon className="tiptap-button-icon" />
-                      <span className="tiptap-button-text">Insert Table</span>
-                    </Button>
+                      <Button data-style="ghost" tooltip="">
+                        <TableIcon className="tiptap-button-icon" />
+                        <span className="tiptap-button-text">Insert Table</span>
+                      </Button>
+                    </TableGridSelector>
                   </DropdownMenuItem>
                 )}
 

@@ -19,10 +19,13 @@ import { Highlight } from "@tiptap/extension-highlight";
 import { Subscript } from "@tiptap/extension-subscript";
 import { Superscript } from "@tiptap/extension-superscript";
 import { Selection } from "@tiptap/extensions";
-import { Table } from "@tiptap/extension-table";
-import { TableRow } from "@tiptap/extension-table-row";
-import { TableCell } from "@tiptap/extension-table-cell";
-import { TableHeader } from "@tiptap/extension-table-header";
+import {
+  EnhancedTable,
+  EnhancedTableRow,
+  EnhancedTableCell,
+  EnhancedTableHeader,
+} from "@/components/tiptap-node/table-node/table-extension";
+import { TableCellBackground } from "@/components/tiptap-node/table-node/table-cell-background-extension";
 
 // --- UI Primitives ---
 import { Button } from "@/components/tiptap-ui-primitive/button";
@@ -52,6 +55,7 @@ import { ListDropdownMenu } from "@/components/tiptap-ui/list-dropdown-menu";
 import { BlockquoteButton } from "@/components/tiptap-ui/blockquote-button";
 import { CodeBlockButton } from "@/components/tiptap-ui/code-block-button";
 import { TableDropdownMenu } from "@/components/tiptap-ui/table-dropdown-menu";
+import { TableBubbleMenu } from "@/components/tiptap-ui/table-bubble-menu";
 import {
   ColorHighlightPopover,
   ColorHighlightPopoverContent,
@@ -342,12 +346,13 @@ export function SimpleEditor({
       Superscript,
       Subscript,
       Selection,
-      Table.configure({
+      EnhancedTable.configure({
         resizable: true,
       }),
-      TableRow,
-      TableHeader,
-      TableCell,
+      EnhancedTableRow,
+      EnhancedTableHeader,
+      EnhancedTableCell,
+      TableCellBackground,
       ImageUploadNode.configure({
         accept: "image/*",
         maxSize: MAX_FILE_SIZE,
@@ -441,6 +446,7 @@ export function SimpleEditor({
         }`}
       >
         <EditorContext.Provider value={{ editor }}>
+          {editor && <TableBubbleMenu editor={editor} />}
           <div
             style={{ display: "flex", flexDirection: "column", height: "100%" }}
           >

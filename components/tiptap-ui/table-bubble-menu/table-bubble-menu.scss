@@ -1,0 +1,24 @@
+.table-bubble-menu-wrapper {
+  z-index: 1000;
+}
+
+.table-bubble-menu {
+  display: flex !important;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.125rem;
+  min-width: 8rem;
+  border-radius: var(--tt-radius-lg, 0.75rem);
+  border: 1px solid var(--tt-border-color, #e5e7eb);
+  background-color: var(--tt-card-bg-color, #ffffff);
+  padding: 0.5rem;
+  box-shadow: var(--tt-shadow-elevated-md);
+  line-height: 1;
+  visibility: visible;
+  opacity: 1;
+}
+
+.dark .table-bubble-menu {
+  border-color: var(--tt-border-color, #374151);
+  background-color: var(--tt-card-bg-color, #1f2937);
+}

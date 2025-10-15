@@ -79,10 +79,21 @@ function jsonToMarkdown(node: any, indent = ""): string {
 
   if (node.type === "heading") {
     const level = node.attrs?.level || 1;
+    const align = node.attrs?.textAlign;
     const text =
       node.content
         ?.map((child: any) => jsonToMarkdown(child, indent))
         .join("") || "";
+
+    // Debug: log alignment value
+    if (align) {
+      console.log(`Heading alignment detected: "${align}" for text: "${text}"`);
+    }
+
+    // If heading has alignment other than default/left, wrap in HTML
+    if (align && align !== "left" && align !== "") {
+      return `<h${level} style="text-align: ${align}">${text}</h${level}>`;
+    }
     return `${"#".repeat(level)} ${text}`;
   }
 
@@ -92,6 +103,8 @@ function jsonToMarkdown(node: any, indent = ""): string {
       node.content
         ?.map((child: any) => jsonToMarkdown(child, indent))
         .join("") || "";
+
+    // If paragraph has alignment other than left, wrap in HTML
     if (align && align !== "left") {
       text = `<p style="text-align: ${align}">${text}</p>`;
     }

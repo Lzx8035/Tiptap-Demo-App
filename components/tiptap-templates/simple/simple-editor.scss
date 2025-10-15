@@ -79,13 +79,13 @@ body,
   }
 
   .simple-editor-content .tiptap.ProseMirror.simple-editor {
-    padding: 2rem 10% 30vh;
+    padding: 2rem 4% 30vh;
     max-width: none;
   }
 }
 
 .simple-editor-content {
-  max-width: 648px;
+  max-width: 800px;
   width: 100%;
   margin: 0 auto;
   height: 100%;
@@ -96,18 +96,18 @@ body,
 
 .simple-editor-content .tiptap.ProseMirror.simple-editor {
   flex: 1;
-  padding: 3rem 3rem 30vh;
+  padding: 3rem 1rem 30vh;
 }
 
 @media screen and (max-width: 480px) {
   .simple-editor-content .tiptap.ProseMirror.simple-editor {
-    padding: 1rem 1.5rem 30vh;
+    padding: 2rem 1rem 30vh;
   }
 
   .simple-editor-fullscreen
     .simple-editor-content
     .tiptap.ProseMirror.simple-editor {
-    padding: 1rem 5% 30vh;
+    padding: 2rem 4% 30vh;
   }
 }
 

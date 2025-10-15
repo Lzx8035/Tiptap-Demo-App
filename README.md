@@ -7,6 +7,7 @@
 ## Added Features
 
 - ✨ Full screen mode with return button
+- ✨ Modal mode with close button
 - 🖼️ Upload images and insert into workspace (In a Sample Bucket)
 - 💾 Auto save functionality (In the demo: localstorage) with visual status indicator
 - ⌨️ Manual save with Ctrl+S / Cmd+S keyboard shortcut

@@ -7,7 +7,7 @@ import { SimpleEditor } from "@/components/tiptap-templates/simple/simple-editor
 export default function Home() {
   const router = useRouter();
   const [showHtml, setShowHtml] = React.useState(true);
-  const [showMarkdown, setShowMarkdown] = React.useState(false);
+  const [showMarkdown, setShowMarkdown] = React.useState(true);
 
   return (
     <div
@@ -28,6 +28,14 @@ export default function Home() {
           onClick={() => router.push("/full-screen-sample")}
         >
           Full Screen Sample
+        </button>
+        <button
+          type="button"
+          className="text-sm underline hover:opacity-80 transition-opacity"
+          style={{ color: "var(--tt-brand-color-600)" }}
+          onClick={() => router.push("/modal-sample")}
+        >
+          Modal Sample
         </button>
         <label className="flex items-center gap-2 cursor-pointer">
           <input

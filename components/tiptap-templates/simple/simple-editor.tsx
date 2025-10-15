@@ -68,6 +68,7 @@ import { UndoRedoButton } from "@/components/tiptap-ui/undo-redo-button";
 
 // --- Icons ---
 import { ArrowLeftIcon } from "@/components/tiptap-icons/arrow-left-icon";
+import { CloseIcon } from "@/components/tiptap-icons/close-icon";
 import { HighlighterIcon } from "@/components/tiptap-icons/highlighter-icon";
 import { LinkIcon } from "@/components/tiptap-icons/link-icon";
 import { CheckIcon } from "@/components/tiptap-icons/check-icon";
@@ -130,14 +131,18 @@ const MainToolbarContent = ({
   onLinkClick,
   isMobile,
   fullScreen,
+  modal,
   onBack,
+  onClose,
   saveStatus,
 }: {
   onHighlighterClick: () => void;
   onLinkClick: () => void;
   isMobile: boolean;
   fullScreen?: boolean;
+  modal?: boolean;
   onBack?: () => void;
+  onClose?: () => void;
   saveStatus: "idle" | "saving" | "saved";
 }) => {
   return (
@@ -147,6 +152,17 @@ const MainToolbarContent = ({
           <ToolbarGroup>
             <Button data-style="ghost" onClick={onBack}>
               <ArrowLeftIcon className="tiptap-button-icon" />
+            </Button>
+          </ToolbarGroup>
+          <ToolbarSeparator />
+        </>
+      )}
+
+      {modal && onClose && (
+        <>
+          <ToolbarGroup>
+            <Button data-style="ghost" onClick={onClose}>
+              <CloseIcon className="tiptap-button-icon" />
             </Button>
           </ToolbarGroup>
           <ToolbarSeparator />
@@ -273,12 +289,16 @@ interface SimpleEditorProps {
   showHtmlDisplay?: boolean;
   showMarkdownDisplay?: boolean;
   fullScreen?: boolean;
+  modal?: boolean;
+  onClose?: () => void;
 }
 
 export function SimpleEditor({
   showHtmlDisplay = true,
   showMarkdownDisplay = false,
   fullScreen = false,
+  modal = false,
+  onClose,
 }: SimpleEditorProps) {
   const router = useRouter();
   const isMobile = useIsMobile();
@@ -441,7 +461,9 @@ export function SimpleEditor({
                   onLinkClick={() => setMobileView("link")}
                   isMobile={isMobile}
                   fullScreen={fullScreen}
+                  modal={modal}
                   onBack={() => router.back()}
+                  onClose={onClose}
                   saveStatus={saveStatus}
                 />
               ) : (

@@ -1,0 +1,27 @@
+.table-floating-toolbar {
+  pointer-events: all;
+  white-space: nowrap;
+
+  .table-floating-toolbar-content {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 4px 6px;
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08), 0 4px 16px rgba(0, 0, 0, 0.08);
+    backdrop-filter: blur(12px);
+
+    @media (prefers-color-scheme: dark) {
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2), 0 4px 16px rgba(0, 0, 0, 0.3);
+      background: rgba(0, 0, 0, 0.6);
+    }
+
+    // Separator styling within toolbar
+    .tiptap-separator {
+      height: 20px;
+      margin: 0 4px;
+    }
+  }
+}

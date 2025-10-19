@@ -52,6 +52,7 @@ import { ListDropdownMenu } from "@/components/tiptap-ui/list-dropdown-menu";
 import { BlockquoteButton } from "@/components/tiptap-ui/blockquote-button";
 import { CodeBlockButton } from "@/components/tiptap-ui/code-block-button";
 import { TableDropdownMenu } from "@/components/tiptap-ui/table-dropdown-menu";
+import { TableFloatingToolbar } from "@/components/tiptap-ui/table-floating-toolbar";
 import {
   ColorHighlightPopover,
   ColorHighlightPopoverContent,
@@ -474,12 +475,14 @@ export function SimpleEditor({
               )}
             </Toolbar>
 
-            <EditorContent
-              editor={editor}
-              role="presentation"
-              className="simple-editor-content"
-              style={{ flex: 1, overflow: "auto" }}
-            />
+            <div style={{ flex: 1, overflow: "auto", position: "relative" }}>
+              <TableFloatingToolbar editor={editor} />
+              <EditorContent
+                editor={editor}
+                role="presentation"
+                className="simple-editor-content"
+              />
+            </div>
           </div>
         </EditorContext.Provider>
       </div>
